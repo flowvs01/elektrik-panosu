@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elektrik panosu simülasyonu</title>
+<style>
+:root{--bg:#F7F6F2;--card:#fff;--tx:#1f1e1b;--mu:#6b6a64;--bd:#d3d1c7;--btn:#EEEDE6;--dt:#A32D2D;--okb:#E1F5EE;--okd:#0F6E56;--cb:#FAEEDA;--cd:#854F0B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#262522;--tx:#f1efe8;--mu:#b4b2a9;--bd:#5F5E5A;--btn:#33322f;--dt:#F09595;--okb:#085041;--okd:#5DCAA5;--cb:#633806;--cd:#EF9F27}}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#262522;--tx:#f1efe8;--mu:#b4b2a9;--bd:#5F5E5A;--btn:#33322f;--dt:#F09595;--okb:#085041;--okd:#5DCAA5;--cb:#633806;--cd:#EF9F27}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:20px;font-weight:500;margin:0 0 8px}h2{font-size:15px;font-weight:500;margin:0 0 6px}
+p{margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+svg{display:block;width:100%;height:auto}
+button,select{font:inherit;font-size:14px;font-weight:500;padding:9px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--btn);color:var(--tx)}
+button:disabled{opacity:.45}
+.acts,#pal,.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#pal{font-size:13px;color:var(--mu)}
+#pal button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--bd)}
+#pal button.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+#nx{background:var(--cb);border-color:var(--cd)}
+select{width:100%;margin-bottom:8px}
+#exd{font-size:14px;margin-bottom:6px}
+ul{list-style:none;margin:0;padding:0}
+#chk,#wl{font-size:13px}
+#chk li,#wl li{padding:5px 8px;border-radius:8px;margin-bottom:3px;background:var(--btn);color:var(--mu);border:2px solid transparent}
+#chk li.d{background:var(--okb);color:var(--tx)}
+#chk li.n{background:var(--cb);color:var(--tx);font-weight:500;border-color:var(--cd)}
+#wl li{display:flex;align-items:center;gap:8px;color:var(--tx)}#wl li.s{border-color:var(--tx);background:var(--cb)}
+#wl i{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid #0006}
+small{color:var(--mu);font-weight:400}
+#bar{position:sticky;top:0;z-index:5;background:var(--card);padding:6px 2px 8px;font-size:14px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+#bar.bad{color:var(--dt);font-weight:500}
+#vp{overflow:auto;max-height:68vh;border-radius:8px;border:1px solid var(--bd);-webkit-overflow-scrolling:touch}
+#sch{margin:0 auto;width:100%;max-width:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#sch [data-s],#sch [data-b],#sch [data-sw],#sch [data-fz],#sch [data-sl],#sch [data-sp],#sch [data-ol],#sch [data-w]{cursor:pointer}
+.hint{font-size:12px;color:var(--mu);margin-top:6px}
+details.card summary{font-weight:500;cursor:pointer;font-size:15px}
+details.card p,details.card li{font-size:14px;margin:6px 0}details.card ul{padding-left:18px;margin:6px 0;list-style:disc}
+input[type=range]{width:100%}
+.bx{fill:var(--btn);stroke:var(--bd)}.bx.ok{fill:var(--okb);stroke:var(--okd)}.bx.coil{fill:var(--cb);stroke:var(--cd);stroke-width:2}
+.t1{font-size:12px;font-weight:500;fill:var(--tx)}.t2{font-size:11px;fill:var(--mu)}
+.lw{stroke:var(--bd);stroke-width:1.5;fill:none}.lw.on{stroke:#D97706;stroke-width:3}
+@media (prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;transform-box:fill-box;transform-origin:center}.ccw{animation-direction:reverse}@keyframes s{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Elektrik panosu simülasyonu</h1>
+<details class="card"><summary>Ders notları (önce bunu oku)</summary>
+<p><b>Kumanda devresi</b> küçük akımlı kısımdır: butonlar, bobinler, zaman röleleri. <b>Güç devresi</b> motoru besleyen R-S-T hattıdır.</p>
+<ul>
+<li><b>NO</b> (sarı soket): normalde akım geçirmez, basınca ya da bobin çekince kapanır. <b>NC</b> (mavi soket): normalde geçirir, basınca ya da bobin çekince açılır.</li>
+<li><b>Buton:</b> STOP için NC, START için NO kullanılır.</li>
+<li><b>Bobin</b> (kırmızı soketler): iki ucu arasında akım olunca kontaktör çeker. Bir ucu R tarafına, öbür ucu Mp’ye bağlanır.</li>
+<li><b>Mühürleme:</b> START’a paralel, kontaktörün kendi NO kontağı. Buton bırakılınca bile bobin akım alır.</li>
+<li><b>Elektriksel kilitleme:</b> karşı kontaktörün NC kontağı bobine seri bağlanır. İkisi birden çekmez.</li>
+<li><b>Zaman rölesi:</b> DÜZ (gecikmeli çeken) süre dolunca kontağını değiştirir. TERS (gecikmeli bırakan) enerjilenince hemen değiştirir, enerji kesilince süre sonra döner.</li>
+<li><b>Termik röle (OL):</b> NC kontağı kumanda hattına seri girer. Aşırı akımda açılır. Panoda kırmızı test düğmesine dokunarak attırabilirsin.</li>
+<li><b>Güç devresi:</b> R, S, T sokete, kontaktörün siyah güç kontaklarına, termiğin siyah soketlerine, motorun U-V-W’sine bağlanır. İki fazın yerini değiştirirsen motor ters döner.</li>
+<li><b>Şema okuma:</b> seri elemanlar “VE” (hepsi şart), paralel kollar “VEYA”dır.</li>
+</ul>
+<p><b>Sınavda soru çözme sırası:</b> 1) Kaç motor varsa o kadar kontaktör. 2) Süre geçen yerde zaman rölesi. 3) Her bobin için “ne zaman çeksin?” cümlesini yaz. 4) VE’leri seri, VEYA’ları paralel çiz. 5) Mühür ya da kilit gerekip gerekmediğine bak.</p>
+</details>
+<div class="card">
+<select id="exs" aria-label="Örnek seç"></select>
+<p id="exd"></p>
+<details open><summary><b>Bağlanacak kablolar</b></summary><ul id="chk"></ul></details>
+<div class="acts"><button id="nx">Sırayla kur ▶</button><button id="auto">Otomatik kur</button><button id="cl">Hepsini sil</button></div>
+</div>
+<div class="card">
+<div id="bar"></div>
+<div class="tb"><button id="zo" aria-label="Uzaklaştır">−</button><button id="zi" aria-label="Yakınlaştır">+</button><button id="zf">Sığdır</button><span id="zl" class="hint"></span><span class="hint">Panoyu kaydırarak gez</span></div>
+<div id="vp"><svg id="sch" viewBox="0 0 1000 1110" role="img" aria-label="Elektrik deney panosu"></svg></div>
+<div id="pal"></div>
+<div class="acts"><button id="un">Geri al</button><button id="dw">Seçili kabloyu sil</button></div>
+<h2>Takılı kablolar</h2><ul id="wl"></ul>
+<p class="hint">Bir sokete dokun, sonra bağlanacak ikinci sokete dokun. Kabloya ya da listedeki satıra dokunursan kablo seçilir, sonra silebilirsin. Soketteki sarı sayı o sokete takılı kablo sayısıdır. Turuncu ışık akım olduğunu gösterir. Butonlar, sınır anahtarları ve mavi butonlar basılı tuttukça basılı kalır. Seçici anahtarlara, şalterlere ve sigortalara dokununca konum değişir.</p>
+</div>
+<div class="card"><label><h2>Zaman rölesi süresi: <span id="tt">3</span> sn</h2><input type="range" id="rg" min="1" max="8" value="3"></label></div>
+<div class="card" id="c1"><h2>Şekil 5.6 şeması (canlı)</h2><svg id="lad" viewBox="0 0 380 330" role="img" aria-label="Şekil 5.6 kumanda şeması"></svg><p class="hint">Butonlara bastıkça şema da çalışır. Panoyu doğru bağlarsan pano da bu şemadaki gibi davranır.</p></div>
+<div class="card" id="c2" style="display:none"><h2>Sıralı çalıştırma şeması (canlı)</h2><svg id="lad2" viewBox="0 0 380 420" role="img" aria-label="Sıralı 3 motor kumanda şeması"></svg><p class="hint">Bu şema panodaki gerçek duruma bakar.</p></div>
+</main>
+<script>
+var SC=.653,NS=[],LK=[],P={},W=[],sel=null,CO={b:'#1f4fd8',y:'#f2c200',r:'#c8201a',k:'#1a1a1a'},
+S={sw1:1,fz1:1,sw2:0,fz2:1,K:[0,0,0,0],rl:[0,0],pf:0,pr:[0,0,0,0,0,0,0],sl:0,si:0,sp:0,ol:[0,0],col:-1,ex:3,tr:'',ws:-1,stp:0,nt:'',nl:-1,zm:100},
+Z=[{ty:'on',t:0,st:0},{ty:'on',t:0,st:0},{ty:'off',t:0,st:0}],TT=3,ZC=[0,0,0],I2={I:0,G:0},ZL=[30,45,60,80,100,130,170,250,360],
+PAL=['#d62828','#1f6fe0','#2b2b2b','#2e9b3a','#e6b800','#8e44ad'];
+function PW(){return S.sw1&&S.fz1}
+function X(p){return Math.round((p-30)*SC)}function Y(p){return Math.round((p-640)*SC)}
+function sk(id,px,py,c){var x=X(px),y=Y(py);NS.push({id:id,x:x,y:y,c:c});P[id]={x:x,y:y}}
+function lk(a,b,t,o){LK.push({a:a,b:b,t:t,o:o})}
+sk('R',452,800,'b');sk('M',541,800,'y');sk('R2',905,797,'b');sk('M2',993,795,'y');sk('gR',630,800,'b');sk('S',710,800,'r');sk('T',790,800,'k');sk('DP',1280,783,'r');sk('DN',1365,783,'k');
+var BT=[[125,270,968,1028,197,915,'#2e9b3a'],[365,510,968,1028,315,915,'#d02a2a'],[245,390,1105,1162,435,912,'#2e9b3a']];
+BT.forEach(function(b,i){sk('b'+i+'n1',b[0],b[2],'b');sk('b'+i+'n2',b[1],b[2],'b');sk('b'+i+'o1',b[0],b[3],'y');sk('b'+i+'o2',b[1],b[3],'y');lk('b'+i+'n1','b'+i+'n2','n',i);lk('b'+i+'o1','b'+i+'o2','o',i)});
+var LM=[[1078,998,1230,968,1230,1027,1145,920],[1352,995,1503,968,1503,1023,1415,915]];
+LM.forEach(function(m,i){sk('m'+i+'c',m[0],m[1],'b');sk('m'+i+'n',m[2],m[3],'b');sk('m'+i+'o',m[4],m[5],'y');lk('m'+i+'c','m'+i+'n','n',3+i);lk('m'+i+'c','m'+i+'o','o',3+i)});
+var PB=[[1048,1222,1147,1135,1112],[1312,1487,1144,1397,1105]];
+PB.forEach(function(p,i){sk('p'+i+'a',p[0],p[2],'y');sk('p'+i+'b',p[1],p[2],'y');lk('p'+i+'a','p'+i+'b','o',5+i)});
+sk('sla',590,972,'y');sk('slb',730,972,'y');lk('sla','slb','sl');
+sk('s1a',828,970,'y');sk('s1b',967,968,'y');sk('s2a',822,1035,'y');sk('s2b',968,1030,'y');lk('s1a','s1b','s1');lk('s2a','s2b','s2');
+var LP=[{r:[628,1105],m:[712,1105],x:670,y:1082,c:'#2fb344',d:'#1c5a26'},{r:[862,1105],m:[945,1103],x:902,y:1075,c:'#ffa020',d:'#7a4a0a'}];
+LP.forEach(function(l,i){sk('l'+i+'r',l.r[0],l.r[1],'b');sk('l'+i+'m',l.m[0],l.m[1],'y')});
+sk('fR',120,1362,'b');sk('fS',115,1405,'r');sk('fT',115,1445,'k');sk('fM',277,1403,'y');sk('fc',118,1515,'b');sk('fn',277,1492,'b');sk('fo',277,1550,'y');lk('fc','fn','fn');lk('fc','fo','fo');
+var OL=[[360,532,1368,1423,[1473,1520,1565],375],[618,780,1360,1416,[1470,1517,1562],633]];
+OL.forEach(function(o,i){var p='o'+i;sk(p+'o1',o[0],o[2],'y');sk(p+'o2',o[1],o[2],'y');sk(p+'n1',o[0],o[3],'b');sk(p+'n2',o[1],o[3],'b');lk(p+'o1',p+'o2','oo',i);lk(p+'n1',p+'n2','on',i);o[4].forEach(function(y,j){sk(p+'p'+j+'a',o[0],y,'k');sk(p+'p'+j+'b',o[1],y,'k');lk(p+'p'+j+'a',p+'p'+j+'b','al')})});
+var ZD=[[865,1375,1030,1372,862,1467,1030,1440,1030,1488,905],[1112,1368,1278,1365,1112,1460,1280,1437,1280,1483,1158],[1357,1363,1520,1362,1357,1455,1520,1430,1520,1475,1398]];
+ZD.forEach(function(z,i){var p='z'+i;sk(p+'a1',z[0],z[1],'r');sk(p+'a2',z[2],z[3],'r');sk(p+'c',z[4],z[5],'b');sk(p+'n',z[6],z[7],'b');sk(p+'o',z[8],z[9],'y');lk(p+'c',p+'n','zn',i);lk(p+'c',p+'o','zo',i)});
+var RD=[[120,1820,245,1815,[[120,1905],[120,1975],[120,2037]],[[245,1900],[245,1970],[245,2037]],100],[338,1820,470,1815,[[340,1895],[338,1963],[338,2037]],[[473,1893],[473,1960],[473,2037]],318]];
+RD.forEach(function(r,i){var p='r'+i;sk(p+'a1',r[0],r[1],'r');sk(p+'a2',r[2],r[3],'r');['A','B'].forEach(function(s,q){var c=r[4+q];sk(p+'o'+s,c[0][0],c[0][1],'y');sk(p+'c'+s,c[1][0],c[1][1],'b');sk(p+'n'+s,c[2][0],c[2][1],'b');lk(p+'c'+s,p+'n'+s,'rn',i);lk(p+'c'+s,p+'o'+s,'ro',i)})});
+var KD=[[550,737,640],[825,1012,915],[1100,1275,1190],[1360,1535,1450]],RY=[1783,1823,1870,1910,1958,2000,2040],RC=['y','y','b','b','k','k','k'];
+KD.forEach(function(d,k){var p='k'+k;sk(p+'a1',d[0],1740,'r');sk(p+'a2',d[1],1740,'r');RY.forEach(function(y,j){sk(p+'r'+j+'a',d[0],y,RC[j]);sk(p+'r'+j+'b',d[1],y,RC[j]);lk(p+'r'+j+'a',p+'r'+j+'b',(j==2||j==3)?'kc':'ko',k)})});
+sk('mU',640,2255,'k');sk('mV',740,2255,'k');sk('mW',840,2255,'k');
+function cl(l){var t=l.t,o=l.o;return t=='n'?!S.pr[o]:t=='o'?!!S.pr[o]:t=='ko'?!!S.K[o]:t=='kc'?!S.K[o]:t=='zn'?!Z[o].st:t=='zo'?!!Z[o].st:t=='sl'?!!S.sl:t=='s1'?S.sp==1:t=='s2'?S.sp==2:t=='rn'?!S.rl[o]:t=='ro'?!!S.rl[o]:t=='on'?!S.ol[o]:t=='oo'?!!S.ol[o]:t=='fn'?!S.pf:t=='fo'?!!S.pf:true}
+function net(){var p={};NS.forEach(function(n){p[n.id]=n.id});
+function f(x){while(p[x]!=x){p[x]=p[p[x]];x=p[x]}return x}
+function u(a,b){p[f(a)]=f(b)}
+W.forEach(function(w){u(w[0],w[1])});u('R','R2');u('M','M2');u('R','gR');
+LK.forEach(function(l){if(cl(l))u(l.a,l.b)});return f}
+function en(f){var ac=PW(),dc=S.sw2&&S.fz2,pr=[];if(ac)['R','S','T'].forEach(function(p){pr.push([f(p),f('M')])});if(dc)pr.push([f('DP'),f('DN')]);
+return function(a,b){var x=f(a),y=f(b);if(x==y)return 0;for(var i=0;i<pr.length;i++){var p=pr[i];if(p[0]==p[1])continue;if((x==p[0]&&y==p[1])||(x==p[1]&&y==p[0]))return 1}return 0}}
+function pfOn(f){return PW()&&f('fR')==f('R')&&f('fS')==f('S')&&f('fT')==f('T')&&f('fM')==f('M')&&f('R')!=f('S')?1:0}
+function solve(){var f,o;for(var n=0;n<14;n++){f=net();o=en(f);
+var nk=[0,1,2,3].map(function(k){return o('k'+k+'a1','k'+k+'a2')}),nr=[0,1].map(function(r){return o('r'+r+'a1','r'+r+'a2')}),np=pfOn(f);
+if(nk.join()==S.K.join()&&nr.join()==S.rl.join()&&np==S.pf)break;S.K=nk;S.rl=nr;S.pf=np}return{f:f,o:o}}
+function shorts(f){var ac=PW(),dc=S.sw2&&S.fz2,A=['R','S','T','M'],r=[0,0];
+if(ac)for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)if(f(A[i])==f(A[j]))r[0]=1;
+if(dc&&f('DP')==f('DN'))r[1]=1;
+if(ac&&dc)A.forEach(function(p){if(f(p)==f('DP')||f(p)==f('DN'))r[0]=r[1]=1});return r}
+function mot(f){if(!PW())return{r:0,t:'duruyor'};var n=['R','S','T'].map(f),m=['mU','mV','mW'].map(function(s){return n.indexOf(f(s))}),d={};m.forEach(function(x){if(x>=0)d[x]=1});var c=Object.keys(d).length;
+if(c==3&&m.indexOf(-1)<0){var iv=(m[0]>m[1])+(m[0]>m[2])+(m[1]>m[2]);return iv%2?{r:1,d:-1,t:'geri dönüyor'}:{r:1,d:1,t:'ileri dönüyor'}}
+if(c==2)return{r:2,t:'tek faz: homurdanıyor'};return{r:0,t:'duruyor'}}
+function kn(k){var t=EX[S.ex].kn;return t&&t[k]?t[k]:'K'+(k+1)}
+function TD(i){return EX[S.ex].mul?TT*(i+1):TT}
+function nm(id){var m,A={R:'R (kumanda)',M:'Mp (kumanda)',R2:'R (220 V)',M2:'Mp (220 V)',gR:'Güç R',S:'Güç S',T:'Güç T',DP:'48V +',DN:'48V −',sla:'Seçici 1 sol',slb:'Seçici 1 sağ',s1a:'Seçici 1-1′ sol',s1b:'Seçici 1-1′ sağ',s2a:'Seçici 2-2′ sol',s2b:'Seçici 2-2′ sağ',fR:'Faz rölesi R',fS:'Faz rölesi S',fT:'Faz rölesi T',fM:'Faz rölesi Mp',fc:'Faz rölesi ortak',fn:'Faz rölesi NC',fo:'Faz rölesi NO',mU:'Motor U',mV:'Motor V',mW:'Motor W'};if(A[id])return A[id];
+if(m=/^b(\d)([no])([12])$/.exec(id))return'Buton '+(+m[1]+1)+(m[2]=='n'?' NC':' NO')+(m[3]=='1'?' sol':' sağ');
+if(m=/^m(\d)([cno])$/.exec(id))return'Sınır '+(+m[1]+1)+(m[2]=='c'?' ortak':m[2]=='n'?' NC':' NO');
+if(m=/^p(\d)([ab])$/.exec(id))return'Mavi buton '+(+m[1]+1)+(m[2]=='a'?' sol':' sağ');
+if(m=/^l(\d)([rm])$/.exec(id))return'Lamba '+(+m[1]+1)+(m[2]=='r'?' R':' Mp');
+if(m=/^o(\d)([on])([12])$/.exec(id))return'Termik '+(+m[1]+1)+(m[2]=='n'?' NC':' NO')+(m[3]=='1'?' sol':' sağ');
+if(m=/^o(\d)p(\d)([ab])$/.exec(id))return'Termik '+(+m[1]+1)+' güç'+(+m[2]+1)+(m[3]=='a'?' sol':' sağ');
+if(m=/^z(\d)a([12])$/.exec(id))return'ZR'+(+m[1]+1)+' bobin A'+m[2];
+if(m=/^z(\d)([cno])$/.exec(id))return'ZR'+(+m[1]+1)+(m[2]=='c'?' ortak':m[2]=='n'?' NC':' NO');
+if(m=/^r(\d)a([12])$/.exec(id))return'Röle '+(+m[1]+1)+' bobin A'+m[2];
+if(m=/^r(\d)([con])([AB])$/.exec(id))return'Röle '+(+m[1]+1)+' '+m[3]+(m[2]=='c'?' ortak':m[2]=='n'?' NC':' NO');
+if(m=/^k(\d)a([12])$/.exec(id))return kn(+m[1])+' bobin A'+m[2];
+if(m=/^k(\d)r(\d)([ab])$/.exec(id)){var j=+m[2];return kn(+m[1])+(j<2?' NO'+(j+1):j<4?' NC'+(j-1):' güç'+(j-3))+(m[3]=='a'?' sol':' sağ')}
+return id}
+var EX=[
+{id:'p1',n:'P1 Kesik çalıştırma',d:'PDF Problem 1. START’a basılı tuttukça M çeker, bırakınca motor durur. Mühür yok, o yüzden “kesik çalışma”.',kn:['M'],mo:[['M',0,1]],w:[['R','b1n1'],['b1n2','b0o1'],['b0o2','k0a1'],['k0a2','M']],r:['R, STOP’un NC ucuna gelir.','STOP’un çıkışı START’ın girişine gider.','START’ın çıkışı M bobinine gider. START basılıyken bobin akım alır.','Bobinin öbür ucu Mp’ye. Mühür kontağı olmadığı için butonu bırakınca motor durur.']},
+{id:'p2',n:'P2 Sürekli çalıştırma',d:'PDF Problem 2. START’a basınca M çeker. START’a paralel M kontağı (mühür) kapanır, butonu bıraksan da motor çalışır. STOP basılınca durur.',kn:['M'],mo:[['M',0,1]],w:[['R','b1n1'],['b1n2','b0o1'],['b0o2','k0a1'],['k0a2','M'],['k0r0a','b0o1'],['k0r0b','b0o2'],['l0r','k0a1'],['l0m','M']],r:['R, önce STOP’un NC ucuna gelir. STOP seri olduğu için basınca her şey kesilir.','STOP’tan çıkan hat START’ın girişine gider.','START’ın çıkışı M bobinine (A1) gider.','Bobinin öbür ucu Mp’ye bağlanır, devre tamamlanır.','Mühür: M’nin NO kontağının bir ucu START’ın girişine bağlanır…','…öbür ucu START’ın çıkışına bağlanır. Yani START’a paraleldir.','Lamba bobinle paralel: M çekince yanar.','Lambanın Mp ucu.']},
+{id:'p3',n:'P3 Süre sonunda çalıştır',d:'PDF Problem 3. START’a basınca A çeker (mühürlenir) ve TR (ZR1) saymaya başlar. Süre dolunca TR kontağı M’yi çalıştırır, M’nin NC’si A’yı düşürür. Motor ayarlanan süre sonunda çalışır. Panoda K1=A, K2=M.',kn:['A','M'],mo:[['M',1,1]],w:[['R','b1n1'],['b1n2','b0o1'],['b0o1','k0r0a'],['b0o1','z0c'],['z0c','k1r0a'],['b0o2','k0r0b'],['k0r0b','z0a1'],['z0a1','k1r2a'],['k1r2b','k0a1'],['z0o','k1a1'],['k1r0b','k1a1'],['k0a2','M'],['k1a2','k0a2'],['z0a2','k0a2']],r:['R, STOP’un NC ucuna gelir.','STOP çıkışı (1 noktası) START girişine gider.','A’nın NO kontağı START’a paralel: giriş ucu. Bu A’nın mührüdür.','Aynı 1 noktası TR kontağının ortak (C) ucuna da gider. Süre dolunca M’ye akım buradan geçer.','M’nin mühür kontağının giriş ucu da aynı noktada.','START çıkışı ile A’nın NO çıkışı birleşir (2 noktası).','2 noktası TR bobinine gider: START’a basınca TR sayar.','2 noktası M’nin NC kontağına gider.','M’nin NC’sinden sonra A bobini gelir. M çekince bu kontak açılır, A düşer.','TR’nin NO ucu M bobinine: süre dolunca M çeker.','M’nin mühür kontağı TR kontağına paralel: TR düşse bile M kendini tutar.','A bobininin öbür ucu Mp’ye.','M bobininin öbür ucu Mp’ye.','TR bobininin öbür ucu Mp’ye.']},
+{id:'p4',n:'P4 Elektriksel kilitleme',lock:1,d:'PDF Problem 4. K1 (I) çekiliyken K2 (G) çekmez, tersi de. Yön değiştirmek için önce Buton 2’ye (STOP) bas. Buton 1 ileri, Buton 3 geri.',kn:['I','G'],mo:[['İleri (I)',0,1],['Geri (G)',1,-1]],w:[['R','b1n1'],['b1n2','b0o1'],['b0o1','b2o1'],['b0o2','k1r2a'],['k1r2b','k0a1'],['k0a2','M'],['k0r0a','b0o1'],['k0r0b','b0o2'],['b2o2','k0r2a'],['k0r2b','k1a1'],['k1a2','M'],['k1r0a','b2o1'],['k1r0b','b2o2'],['l0r','k0a1'],['l0m','M'],['l1r','k1a1'],['l1m','M']],r:['R, STOP’un NC ucuna gelir.','STOP’un çıkışı İleri (Buton 1) girişine gider.','Aynı hat Geri (Buton 3) girişine de gider.','İleri’nin çıkışı K2’nin (G) NC kontağından geçer. Bu kilittir.','G’nin NC’sinden sonra I (K1) bobini gelir.','I bobininin öbür ucu Mp’ye.','I’nın mühür kontağı İleri’ye paralel: giriş ucu.','Mühür kontağının çıkış ucu.','Geri’nin çıkışı K1’in (I) NC kontağından geçer. Bu da kilit.','I’nın NC’sinden sonra G (K2) bobini gelir.','G bobininin öbür ucu Mp’ye.','G’nin mühür kontağı Geri’ye paralel: giriş ucu.','Mühür kontağının çıkış ucu.','Lamba 1, I bobinine paralel: I çekince yanar.','Lambanın Mp ucu.','Lamba 2, G bobinine paralel.','Lambanın Mp ucu.']},
+{id:'p5',n:'P5 Süre kadar çalıştır',d:'PDF Problem 5. START’a basınca M çeker ve TR (ZR1) saymaya başlar. Süre dolunca TR’nin NC kontağı açılıp M’yi düşürür. Motor ayarlanan süre kadar çalışır.',kn:['M'],mo:[['M',0,1]],w:[['R','b1n1'],['b1n2','b0o1'],['b0o1','k0r0a'],['b0o2','k0r0b'],['k0r0b','z0c'],['z0c','z0a1'],['z0n','k0a1'],['k0a2','M'],['z0a2','k0a2']],r:['R, STOP’un NC ucuna gelir.','STOP çıkışı START girişine gider.','M’nin mühür kontağı START’a paralel: giriş ucu.','Çıkış ucu: START çıkışı ile M’nin NO çıkışı birleşir (2 noktası).','2 noktası TR kontağının ortak ucuna gider.','Aynı nokta TR bobinine de gider: START’a basınca TR sayar.','TR’nin NC ucu M bobinine gider. Süre dolunca bu kontak açılır, M düşer.','M bobininin öbür ucu Mp’ye.','TR bobininin öbür ucu Mp’ye.']},
+{id:'p15',n:'P15 Sıralı 3 motor',mul:1,d:'START’a basınca CR çeker ve mühürlenir, M1 hemen çalışır. TR1 (ZR1) süre sonunda M2’yi, TR2 (ZR2, 2× süre) M3’ü çalıştırır. STOP hepsini durdurur. Panoda K1=CR, K2=M1, K3=M2, K4=M3.',kn:['CR','M1','M2','M3'],mo:[['M1',1,1],['M2',2,1],['M3',3,1]],w:[['R','b1n1'],['b1n2','b0o1'],['k0r0a','b0o1'],['b0o2','k0r0b'],['k0r0b','k0a1'],['k0a1','k1a1'],['k1a1','z0a1'],['z0a1','z0c'],['z0c','z1c'],['z1c','z1a1'],['z0o','k2a1'],['z1o','k3a1'],['k0a2','M'],['k1a2','k0a2'],['z0a2','k0a2'],['z1a2','z0a2'],['k2a2','k1a2'],['k3a2','k2a2']]},
+{id:'tahta',n:'Tahta sorusu: M1 sürekli, M2 süreli',d:'Buton 1 M1’i çalıştırır, Buton 2 (STOP) M1’i durdurur. Buton 3 M2’yi çalıştırır, ZR1 süresi dolunca M2 kendiliğinden durur. M2 kolu STOP’tan önce ayrıldığı için STOP onu etkilemez.',kn:['M1','M2'],mo:[['M1',0,1],['M2',1,1]],w:[["R", "b1n1"], ["b1n2", "b0o1"], ["b0o2", "k0a1"], ["k0a2", "M"], ["k0r0a", "b0o1"], ["k0r0b", "b0o2"], ["b1n1", "b2o1"], ["k1r0a", "b2o1"], ["b2o2", "k1r0b"], ["k1r0b", "z0c"], ["z0n", "k1a1"], ["k1a1", "z0a1"], ["k1a2", "k0a2"], ["z0a2", "k1a2"]],r:["R, STOP (Buton 2) NC ucuna gelir.", "STOP çıkışı 1. START (Buton 1) girişine gider.", "1. START çıkışı M1 bobinine gider.", "M1 bobininin öbür ucu Mp’ye.", "M1 mührü: giriş ucu.", "M1 mührü: çıkış ucu.", "2. kol STOP’tan ÖNCE ayrılır: R, 2. START (Buton 3) girişine gider.", "M2 mührü: giriş ucu.", "M2 mührü: çıkış ucu.", "Buradan ZR’nin ortak ucuna geçilir.", "ZR’nin NC ucu M2 bobinine gider. Süre dolunca açılır.", "ZR bobini M2 bobinine paralel: M2 çalışırken sayar.", "M2 bobininin öbür ucu Mp’ye.", "ZR bobininin öbür ucu Mp’ye."]},
+{id:'zr',n:'Zaman röleli (ek)',d:'START’a bas: K2 mühürlenir, ZR1 saymaya başlar. Süre dolunca K1 çeker, lamba yanar.',kn:['M','Ara'],mo:[['M',0,1]],w:[['R','b1n1'],['b1n2','b0o1'],['b0o2','k1a1'],['k1a2','M'],['k1r0a','b0o1'],['k1r0b','b0o2'],['k1r1a','b0o1'],['k1r1b','z0a1'],['z0a2','M'],['z0c','b0o1'],['z0o','k0a1'],['k0a2','M'],['l0r','k0a1'],['l0m','M']]},
+{id:'g2',n:'P2 + güç devresi (motor)',d:'Kumanda: STOP, START, mühür ve termik (OL1) NC kontağı seri. Güç: R-S-T, K1’in siyah kontakları, termiğin siyah soketleri, motor U-V-W. START’a bas, motor döner. Termiğin kırmızı test düğmesine dokununca motor durur.',kn:['M'],w:[['R','o0n1'],['o0n2','b1n1'],['b1n2','b0o1'],['b0o2','k0a1'],['k0a2','M'],['k0r0a','b0o1'],['k0r0b','b0o2'],['gR','k0r4a'],['S','k0r5a'],['T','k0r6a'],['k0r4b','o0p0a'],['k0r5b','o0p1a'],['k0r6b','o0p2a'],['o0p0b','mU'],['o0p1b','mV'],['o0p2b','mW']]},
+{id:'g4',n:'P4 + güç devresi (ileri-geri)',lock:0,d:'K2 poleleri S ve T’yi ters bağlar: K1 çekince motor ileri, K2 çekince geri döner. Kilit yoksa ikisi birden çekince R-S arası kısa devre olur ve sigorta atar.',kn:['I','G'],w:[['R','o0n1'],['o0n2','b1n1'],['b1n2','b0o1'],['b0o1','b2o1'],['b0o2','k1r2a'],['k1r2b','k0a1'],['k0a2','M'],['k0r0a','b0o1'],['k0r0b','b0o2'],['b2o2','k0r2a'],['k0r2b','k1a1'],['k1a2','M'],['k1r0a','b2o1'],['k1r0b','b2o2'],['gR','k0r4a'],['k0r4a','k1r4a'],['S','k0r5a'],['k0r5a','k1r6a'],['T','k0r6a'],['k0r6a','k1r5a'],['k0r4b','k1r4b'],['k1r4b','o0p0a'],['k0r5b','k1r5b'],['k1r5b','o0p1a'],['k0r6b','k1r6b'],['k1r6b','o0p2a'],['o0p0b','mU'],['o0p1b','mV'],['o0p2b','mW']]}];
+function key(a,b){return a<b?a+'|'+b:b+'|'+a}
+function C(px,py,r,f,s){return '<circle cx="'+X(px)+'" cy="'+Y(py)+'" r="'+r+'" fill="'+f+'" stroke="'+(s||'none')+'"/>'}
+function Rc(px,py,w,h,f,s,rx){return '<rect x="'+X(px)+'" y="'+Y(py)+'" width="'+Math.round(w*SC)+'" height="'+Math.round(h*SC)+'" rx="'+(rx||6)+'" fill="'+f+'" stroke="'+(s||'none')+'"/>'}
+function Tx(px,py,t,sz,f,a){return '<text x="'+X(px)+'" y="'+Y(py)+'" font-size="'+(sz||13)+'" fill="'+(f||'#8a7a55')+'" text-anchor="'+(a||'middle')+'" font-weight="500">'+t+'</text>'}
+function led(px,py,on,c){return C(px,py,13,c,'none').replace('fill="'+c+'"','fill="'+c+'" opacity="'+(on?.4:0)+'"')+C(px,py,7,on?c:'#555','#222')}
+function sym(l,c){var a=P[l.a],b=P[l.b],y=(a.y+b.y)/2,w=b.x-a.x,d=c?'M'+(a.x+10)+' '+y+'H'+(b.x-10):'M'+(a.x+10)+' '+y+'H'+(a.x+.35*w)+'L'+(b.x-.3*w)+' '+(y-16)+'M'+(b.x-10)+' '+y+'H'+(b.x-.3*w);
+return '<path d="'+d+'" fill="none" stroke="'+(c?'#c27a00':'#9a8a66')+'" stroke-width="'+(c?5:2.5)+'"/>'}
+function ph(){return ' style="animation-delay:-'+(Date.now()%1000)+'ms"'}
+function render(){
+var E=EX[S.ex],ac=PW();
+var p0=ac&&!S.pr[1];I2.I=(p0&&(S.pr[0]||I2.I)&&!I2.G)?1:0;I2.G=(p0&&(S.pr[2]||I2.G)&&!I2.I)?1:0;
+var q=solve(),f=q.f,K=S.K,sh=shorts(f),lkx=E.lock&&K[0]&&K[1];
+if(sh[0]||sh[1]||lkx){if(sh[0]||lkx){S.fz1=0;S.tr=sh[0]?'iki hat birleşti (kısa devre).':'K1 ve K2 aynı anda çekti, güç devresinde faz kısa devresi olurdu.'}if(sh[1]){S.fz2=0;S.tr='48V hattında kısa devre.'}
+S.K=[0,0,0,0];S.rl=[0,0];S.pf=0;Z.forEach(function(z){z.t=0;z.st=0});q=solve();f=q.f;K=S.K;ac=PW()}
+ZC=[0,1,2].map(function(i){return q.o('z'+i+'a1','z'+i+'a2')});
+var mt=mot(f),dcl=S.sw2&&S.fz2,h='<rect x="0" y="0" width="1000" height="955" rx="12" fill="#fbfbf8" stroke="#cfcdc4" stroke-width="3"/><rect x="0" y="965" width="1000" height="145" rx="12" fill="#efede6" stroke="#cfcdc4" stroke-width="2"/>';
+h+=Tx(115,692,'ELEKTRİK BÖLÜMÜ',17,'#8a7a55','start');
+h+='<g data-fz="1">'+Rc(58,706,135,92,'#dfe5ef','#8a97ad',5);for(var i=0;i<4;i++)h+=Rc(72+i*30,S.fz1?722:752,20,46,S.fz1?'#2a3a66':'#c8201a',0,3);h+=Tx(125,826,S.fz1?'SİGORTA':'ATTI!',13,S.fz1?'#8a7a55':'#c8201a')+'</g>';
+h+='<g data-sw="1">'+Rc(222,712,108,105,'#fff','#bbb')+C(276,775,27,'#222','#666')+'<line x1="'+X(276)+'" y1="'+Y(775)+'" x2="'+X(S.sw1?276:248)+'" y2="'+Y(S.sw1?742:800)+'" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'+Tx(245,735,'0',14,'#333')+Tx(312,735,'1',14,'#333')+'</g>';
+h+=C(500,705,17,ac?'#ff3b30':'#7a1f1a','#444')+Tx(495,758,'KUMANDA',14)+Tx(495,780,'DEVRESİ',14)+Tx(452,832,'R',14,'#555')+Tx(541,832,'Mp',14,'#555');
+h+=C(630,705,17,ac?'#2fb344':'#1c5a26','#444')+C(710,705,17,ac?'#ffa020':'#7a4a0a','#444')+C(790,705,17,ac?'#ff3b30':'#7a1f1a','#444')+Tx(710,775,'GÜÇ DEVRESİ',16)+Tx(630,832,'R',14,'#555')+Tx(710,832,'S',14,'#555')+Tx(790,832,'T',14,'#555');
+h+=Rc(865,718,160,118,'none','#b9a77a',4)+Tx(945,758,'220 V AC',20)+Tx(905,830,'R',14,'#555')+Tx(993,830,'Mp',14,'#555');
+h+='<g data-sw="2">'+Rc(1092,735,80,85,'#fff','#bbb')+C(1137,785,20,'#222','#666')+'<line x1="'+X(1137)+'" y1="'+Y(785)+'" x2="'+X(S.sw2?1137:1118)+'" y2="'+Y(S.sw2?762:805)+'" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>';
+h+=Rc(1240,710,165,120,'none','#b9a77a',4)+Tx(1322,752,'48V DC',19)+C(1322,790,0,'#000')+'<circle cx="'+X(1322)+'" cy="'+Y(716)+'" r="0"/>'+(dcl?led(1380,730,1,'#35d46a'):'');
+h+='<g data-fz="2">'+Rc(1415,745,120,80,'#e8eefc','#7a8aa8',5)+Rc(1450,758,26,S.fz2?24:40,S.fz2?'#2a3a66':'#c8201a',0,3)+Tx(1475,840,S.fz2?'':'ATTI!',12,'#c8201a')+'</g>';
+var top='';BT.forEach(function(b,i){top+='<g data-b="'+i+'">'+C(b[4],b[5],26,'#c9c9c9','#999')+C(b[4],b[5],S.pr[i]?14:19,b[6],'#0004')+'</g>'+Tx(b[4],b[5]-48,'Buton '+(i+1),13)});
+LM.forEach(function(m,i){top+='<g data-b="'+(3+i)+'">'+Rc(m[6]-85,m[7]-32,170,64,S.pr[3+i]?'#1f4a8a':'#2a5fb0','#123')+C(m[6]-50,m[7],S.pr[3+i]?9:13,'#ddd','#888')+Tx(m[6]+20,m[7]+7,'SINIR '+(i+1),13,'#fff')+'</g>'});
+PB.forEach(function(p,i){top+='<g data-b="'+(5+i)+'">'+C(p[3],p[4],27,'#aab','#778')+C(p[3],p[4],S.pr[5+i]?12:17,'#3b8fe0','#0004')+'</g>'+Tx(p[3],p[4]-44,'Mavi buton '+(i+1),12)});
+top+='<g data-sl="1">'+C(668,910,26,'#111','#555')+'<line x1="'+X(668)+'" y1="'+Y(910)+'" x2="'+X(S.sl?690:646)+'" y2="'+Y(890)+'" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>'+Tx(600,915,'0',13,'#555')+Tx(735,915,'1',13,'#555')+Tx(668,862,'Seçici 1',12);
+var ag=[[900,872],[877,882],[923,882]][S.sp];
+top+='<g data-sp="1">'+C(900,905,26,'#111','#555')+'<line x1="'+X(900)+'" y1="'+Y(905)+'" x2="'+X(ag[0])+'" y2="'+Y(ag[1])+'" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>'+Tx(856,872,'1',13,'#555')+Tx(900,857,'0',13,'#555')+Tx(940,872,'2',13,'#555')+Tx(900,828,'Seçici 2',12);
+LP.forEach(function(l,i){var on=q.o('l'+i+'r','l'+i+'m');h+=C(l.x,l.y,30,l.c,'none').replace('fill="'+l.c+'"','fill="'+l.c+'" opacity="'+(on?.35:0)+'"')+C(l.x,l.y,19,on?l.c:l.d,'#444')+Tx(l.r[0],l.r[1]+30,'R',13,'#555')+Tx(l.m[0],l.m[1]+30,'Mp',13,'#555')});
+h+=Rc(150,1190,100,130,'#e4e4e4','#999')+Tx(200,1225,'FKV',14,'#555')+Tx(200,1243,'faz rölesi',11,'#555')+led(200,1290,S.pf,'#35d46a')+Tx(118,1345,'R',13,'#555')+Tx(85,1408,'S',13,'#555')+Tx(85,1448,'T',13,'#555')+Tx(305,1405,'Mp',13,'#555');
+OL.forEach(function(o,i){var tr=S.ol[i];h+=Rc(o[5],1190,130,140,'#c9c9c9','#888')+Tx(o[5]+65,1222,'TERMİK '+(i+1),13,'#444')+'<g data-ol="'+i+'">'+C(o[5]+65,1285,18,tr?'#8a1a1a':'#d02a2a','#400')+'</g>'+Tx(o[5]+65,1322,tr?'ATTI':'test',12,tr?'#c8201a':'#555')});
+ZD.forEach(function(z,i){var zz=Z[i],c=ZC[i],fr=zz.ty=='on'?(zz.st?1:c?zz.t/TD(i):0):(zz.st?(c?1:1-zz.t/TD(i)):0),bx=z[10];
+h+=Rc(bx,1205,115,135,'#fff','#999')+Tx(bx+57,1240,zz.ty=='on'?'DÜZ ZR':'TERS ZR',13,'#444')+Tx(bx+57,1258,'ZR'+(i+1),12,'#777')+led(bx+57,1285,zz.st||c||zz.t>0,zz.st?'#35d46a':'#ffb020')+Rc(bx+12,1310,92,10,'#ddd',0,4)+Rc(bx+12,1310,Math.round(92*Math.max(0,Math.min(1,fr))),10,'#ffb020',0,4);
+h+=Rc(z[0]+45,z[1]-12,Math.round((z[2]-z[0]-90)),24,c?'#f59f00':'#fff','#9a8a66',3)});
+RD.forEach(function(r,i){var on=S.rl[i];h+=Rc(r[6],1690,170,88,'#2f3a46','#111')+Tx(r[6]+50,1728,'RÖLE '+(i+1),14,'#fff')+led(r[6]+130,1722,on,'#35d46a')+Tx(r[6]+85,1760,on?'ÇEKTİ':'bırakık',12,on?'#ffc14d':'#aaa');
+h+=Rc(r[0]+45,r[1]-12,Math.round(r[2]-r[0]-90),24,on?'#f59f00':'#fff','#9a8a66',3)});
+KD.forEach(function(d,k){var on=K[k];h+=Rc(d[2]-105,1650,210,72,'#3a3a3d',on?'#f59f00':'#111',8).replace('stroke-width','sw')+Tx(d[2]-85,1695,kn(k),22,'#fff','start')+led(d[2]+10,1685,on,'#35d46a')+Tx(d[2]+95,1700,on?'ÇEKTİ':'bırakık',13,on?'#ffc14d':'#aaa','end');
+h+=Rc(d[0]+45,1728,Math.round(d[1]-d[0]-90),24,on?'#f59f00':'#fff','#9a8a66',3)});
+LK.forEach(function(l){if(l.t=='al'){var a=P[l.a],b=P[l.b];h+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#c9bd9a" stroke-width="2"/>'}else{var a=P[l.a],b=P[l.b],c=cl(l);if(Math.abs(a.y-b.y)<8)h+=sym(l,c);else h+='<path d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'" fill="none" stroke="'+(c?'#c27a00':'#b9a77a')+'" stroke-width="'+(c?6:2)+'"/>'}});
+var cn={},ix=[],sw=S.ws>=0?W[S.ws]:null;W.forEach(function(w){var x0=cn[w[0]]||0,x1=cn[w[1]]||0;ix.push([x0,x1]);cn[w[0]]=x0+1;cn[w[1]]=x1+1});
+function ep(id,k){var p=P[id],n=cn[id];if(n<2)return p;var an=k/n*6.283-1.57;return{x:p.x+9*Math.cos(an),y:p.y+9*Math.sin(an)}}
+function wp(w,i){var a=ep(w[0],ix[i][0]),b=ep(w[1],ix[i][1]);return 'M'+a.x+' '+a.y+'L'+b.x+' '+b.y}
+var fr0=f('R'),fm0=f('M');
+W.forEach(function(w,i){var F=f(w[0]),pa=wp(w,i),sl=i==S.ws,lv=0;['R','S','T','DP'].forEach(function(s){if(F==f(s)&&((s=='DP'&&dcl)||(s!='DP'&&ac)))lv=1});
+if(lv)h+='<path d="'+pa+'" fill="none" stroke="#ffb020" stroke-width="18" stroke-linecap="round" opacity=".55"/>';
+if(sl)h+='<path d="'+pa+'" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" opacity=".85"/>';
+h+='<path d="'+pa+'" fill="none" stroke="'+PAL[w[2]]+'" stroke-width="'+(sl?10:6.5)+'" stroke-linecap="round"/>';
+if(sl)h+='<path d="'+pa+'" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 12" stroke-linecap="round"/>'});
+W.forEach(function(w,i){h+='<path data-w="'+i+'" d="'+wp(w,i)+'" fill="none" stroke="transparent" stroke-width="22"/>'});
+h+=top;
+NS.forEach(function(n){h+='<circle cx="'+n.x+'" cy="'+n.y+'" r="10" fill="'+CO[n.c]+'" stroke="#222" stroke-width="1.5"/><circle cx="'+n.x+'" cy="'+n.y+'" r="3.6" fill="#111"/>';
+if(sel==n.id)h+='<circle cx="'+n.x+'" cy="'+n.y+'" r="18" fill="none" stroke="#f59f00" stroke-width="4"/>';
+if(sw&&(sw[0]==n.id||sw[1]==n.id))h+='<circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="5 5"/>';
+if(cn[n.id]>1)h+='<circle cx="'+(n.x+15)+'" cy="'+(n.y-15)+'" r="11" fill="#f59f00" stroke="#222"/><text x="'+(n.x+15)+'" y="'+(n.y-10)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#111">'+cn[n.id]+'</text>';
+h+='<circle data-s="'+n.id+'" cx="'+n.x+'" cy="'+n.y+'" r="19" fill="transparent"/>'});
+h+=Tx(830,2190,'MOTOR (3~)',14,'#555','start')+C(740,2185,36,'#eceae2','#888')+'<g class="'+(mt.r==1?(mt.d>0?'spin':'spin ccw'):mt.r==2?'spin':'')+'"'+ph()+'><circle cx="'+X(740)+'" cy="'+Y(2185)+'" r="18" fill="none" stroke="#d97706" stroke-width="6" stroke-dasharray="26 88" stroke-linecap="round"/></g>'+Tx(740,2194,'M',17,'#333')+Tx(740,2332,mt.t,13,'#555')+Tx(640,2293,'U',13,'#555')+Tx(740,2293,'V',13,'#555')+Tx(840,2293,'W',13,'#555');
+var mo=E.mo||[];mo.forEach(function(m,i){var cx=110+i*150,on=K[m[1]];h+=C(cx,2205,40,'#eceae2','#888')+'<g class="'+(on?(m[2]>0?'spin':'spin ccw'):'')+'"'+ph()+'><circle cx="'+X(cx)+'" cy="'+Y(2205)+'" r="19" fill="none" stroke="#d97706" stroke-width="7" stroke-dasharray="26 94" stroke-linecap="round"/></g>'+Tx(cx,2212,m[0].length>3?'M':m[0],14,'#333')+Tx(cx,2275,m[0]+(on?' çalışıyor':' duruyor'),12,'#555')});
+if(mo.length)h+=Tx(110,2140,'Örnek motorları',13,'#8a7a55','start');
+document.getElementById('sch').innerHTML=h;
+var m=document.getElementById('bar'),t='',bad=0,nK=[];K.forEach(function(x,k){if(x)nK.push(kn(k))});
+if(!S.fz1){t='Sigorta attı: '+S.tr+' Sigortaya dokunup kaldır, sonra bağlantıyı düzelt.';bad=1}
+else if(!S.fz2){t='48V sigortası attı. Küçük sigortaya dokunup kaldır.';bad=1}
+else if(!S.sw1)t='Ana şalter kapalı. Sol üstteki şalterin üstüne dokunup aç.';
+else if(sel)t='Seçili: '+nm(sel)+'. Şimdi diğer ucu seç.';
+else if(S.nt&&S.nl==W.length)t=S.nt;
+else if(!W.length)t='Soketlere dokunarak kablo bağla ya da Sırayla kur’a bas.';
+else{var a=[];if(nK.length)a.push('Çeken: '+nK.join(', '));if(ZC[0]||ZC[1]||ZC[2])a.push('zaman rölesi sayıyor');if(S.rl[0]||S.rl[1])a.push('röle çekti');if(S.ol[0]||S.ol[1])a.push('termik attı');if(mt.r)a.push('motor '+mt.t);t=a.length?a.join(' · ')+'.':'Hepsi bırakık. Butonlara basarak dene.'}
+m.textContent=t;m.className=bad?'bad':'';
+chk();lad();lad2();wl()}
+function chk(){var e=EX[S.ex],set={};W.forEach(function(w){set[key(w[0],w[1])]=1});
+document.getElementById('exd').textContent=e.d;
+var nx=-1;e.w.forEach(function(w,i){if(nx<0&&!set[key(w[0],w[1])])nx=i});
+document.getElementById('chk').innerHTML=e.w.map(function(w,i){var d=set[key(w[0],w[1])];return'<li class="'+(d?'d':i==nx?'n':'')+'">'+(d?'✓ ':i==nx?'▶ ':'')+nm(w[0])+' → '+nm(w[1])+(e.r&&e.r[i]?'<br><small>'+e.r[i]+'</small>':'')+'</li>'}).join('');
+document.getElementById('nx').textContent=S.stp==0?'Sırayla kur ▶':S.stp>=e.w.length?'Bitti ✓':'Sıradaki kablo ▶ ('+(S.stp+1)+'/'+e.w.length+')'}
+function pal(){document.getElementById('pal').innerHTML='Kablo rengi: '+PAL.map(function(c,i){return'<button data-c="'+i+'" style="background:'+c+'" class="'+(S.col==i?'on':'')+'" aria-label="renk '+(i+1)+'"></button>'}).join('')+'<button data-c="-1" style="width:auto;border-radius:15px;padding:0 10px" class="'+(S.col<0?'on':'')+'">Oto</button>'}
+function LL(a,b,c,d,on){return '<line class="lw'+(on?' on':'')+'" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>'}
+function LB(x,cy,w,n,st,k){var y=cy-20;return '<rect class="bx '+k+'" x="'+x+'" y="'+y+'" width="'+w+'" height="40" rx="6"/><text class="t1" x="'+(x+w/2)+'" y="'+(y+16)+'" text-anchor="middle">'+n+'</text><text class="t2" x="'+(x+w/2)+'" y="'+(y+31)+'" text-anchor="middle">'+st+'</text>'}
+function lad(){var c1=document.getElementById('c1');c1.style.display=EX[S.ex].id=='p4'?'':'none';if(EX[S.ex].id!='p4')return;
+var I=I2.I,G=I2.G,st=S.pr[1],fw=S.pr[0],rv=S.pr[2],bus=PW()&&!st,a1=bus&&(fw||I),r1=a1&&!G,a2=bus&&(rv||G),r2=a2&&!I,c1v=r1&&I,c2=r2&&G,X0=116,j=190,h='';
+h+='<text class="t1" x="12" y="44" text-anchor="middle">R</text><text class="t1" x="350" y="18" text-anchor="middle">Mp</text>';
+h+=LL(106,40,X0,40,bus)+LL(X0,40,X0,285,bus);
+h+=LL(X0,100,126,100,bus)+LL(184,100,j,100,bus&&fw)+LL(j,100,196,100,a1)+LL(254,100,266,100,r1)+LL(324,100,350,100,c1v);
+h+=LL(X0,160,126,160,bus)+LL(184,160,j,160,bus&&I)+LL(j,160,j,100,bus&&I);
+h+=LL(X0,225,126,225,bus)+LL(184,225,j,225,bus&&rv)+LL(j,225,196,225,a2)+LL(254,225,266,225,r2)+LL(324,225,350,225,c2);
+h+=LL(X0,285,126,285,bus)+LL(184,285,j,285,bus&&G)+LL(j,285,j,225,bus&&G)+LL(350,30,350,225,c1v||c2);
+h+=LB(26,40,80,'Durdurma',st?'açık':'kapalı',st?'':'ok')+LB(126,100,58,'İleri',fw?'basılı':'bırakık',fw?'ok':'')+LB(196,100,58,'G (NC)',G?'açık':'kapalı',G?'':'ok')+LB(266,100,58,'I bobin',I?'çekti':'bırakık',I?'coil':'');
+h+=LB(126,160,58,'I (NO)',I?'kapalı':'açık',I?'ok':'')+LB(126,225,58,'Geri',rv?'basılı':'bırakık',rv?'ok':'')+LB(196,225,58,'I (NC)',I?'açık':'kapalı',I?'':'ok')+LB(266,225,58,'G bobin',G?'çekti':'bırakık',G?'coil':'')+LB(126,285,58,'G (NO)',G?'kapalı':'açık',G?'ok':'');
+document.getElementById('lad').innerHTML=h}
+function lad2(){var on=EX[S.ex].id=='p15';document.getElementById('c2').style.display=on?'':'none';if(!on)return;
+var K=S.K,st=S.pr[1],fe=PW()&&!st,bus=fe&&(S.pr[0]||K[0]),X0=156,Y2=[140,190,240,290,340,390],h='',any=K[0]||K[1]||K[2]||K[3];
+function rc(y,n,o,tx){h+=LL(X0,y,170,y,bus)+LB(170,y,70,n,tx,o?'coil':'')+LL(240,y,354,y,o)}
+function rk(y,t,z,n,o){h+=LL(X0,y,170,y,bus)+LB(170,y,56,t,Z[z].st?'kapalı':'açık',Z[z].st?'ok':'')+LL(226,y,240,y,bus&&Z[z].st)+LB(240,y,70,n,o?'çekti':'bırakık',o?'coil':'')+LL(310,y,354,y,o)}
+h+='<text class="t1" x="8" y="26">R</text><text class="t1" x="354" y="124" text-anchor="middle">Mp</text>';
+h+=LL(14,40,22,40,PW())+LL(78,40,90,40,fe)+LL(146,40,X0,40,bus)+LL(84,40,84,84,fe)+LL(84,84,90,84,fe)+LL(146,84,X0,84,fe&&K[0])+LL(X0,40,X0,390,bus)+LL(354,Y2[0],354,Y2[5],any);
+h+=LB(22,40,56,'STOP',st?'açık':'kapalı',st?'':'ok')+LB(90,40,56,'START',S.pr[0]?'basılı':'bırakık',S.pr[0]?'ok':'')+LB(90,84,56,'CR NO',K[0]?'kapalı':'açık',K[0]?'ok':'');
+rc(Y2[0],'CR',K[0],K[0]?'çekti':'bırakık');rc(Y2[1],'M1',K[1],K[1]?'çekti':'bırakık');rc(Y2[2],'TR1',ZC[0],ZC[0]?(Z[0].st?'çekti':'sayıyor'):'bırakık');rk(Y2[3],'TR1 NO',0,'M2',K[2]);rc(Y2[4],'TR2',ZC[1],ZC[1]?(Z[1].st?'çekti':'sayıyor'):'bırakık');rk(Y2[5],'TR2 NO',1,'M3',K[3]);
+document.getElementById('lad2').innerHTML=h}
+function wl(){var e=document.getElementById('wl');e.innerHTML=W.length?W.map(function(w,i){return'<li data-i="'+i+'" class="'+(i==S.ws?'s':'')+'"><i style="background:'+PAL[w[2]]+'"></i>'+nm(w[0])+' → '+nm(w[1])+'</li>'}).join(''):'<li>Henüz kablo yok.</li>';document.getElementById('dw').disabled=S.ws<0}
+var sv=document.getElementById('sch'),vp=document.getElementById('vp');
+function setZ(z){var cx=(vp.scrollLeft+vp.clientWidth/2)/vp.scrollWidth,cy=(vp.scrollTop+vp.clientHeight/2)/vp.scrollHeight;S.zm=z;sv.style.width=z+'%';document.getElementById('zl').textContent='Yakınlık: %'+z;vp.scrollLeft=cx*vp.scrollWidth-vp.clientWidth/2;vp.scrollTop=cy*vp.scrollHeight-vp.clientHeight/2}
+function zoom(d){var l=d>0?ZL.filter(function(z){return z>S.zm}):ZL.filter(function(z){return z<S.zm}).reverse();if(l.length)setZ(l[0])}
+function fit(){var h=window.innerHeight*.68-4;setZ(Math.max(20,Math.min(100,Math.floor(h*1000/1110/vp.clientWidth*100))))}
+function foc(a,b){var p=P[a],q=P[b];vp.scrollTo({left:(p.x+q.x)/2/1000*vp.scrollWidth-vp.clientWidth/2,top:(p.y+q.y)/2/1110*vp.scrollHeight-vp.clientHeight/2,behavior:'smooth'})}
+sv.addEventListener('click',function(e){var t=e.target,s=t.closest('[data-s]'),w=t.closest('[data-w]'),a;
+if(s){var id=s.getAttribute('data-s');if(sel===null)sel=id;else if(sel===id)sel=null;else{W.push([sel,id,S.col>=0?S.col:W.length%PAL.length]);sel=null;S.ws=-1}render();return}
+if(w){if(sel===null){var wi=+w.getAttribute('data-w');S.ws=S.ws==wi?-1:wi;render()}return}
+if(a=t.closest('[data-fz]')){var n='fz'+a.getAttribute('data-fz');S[n]=S[n]?0:1;S.tr='';sel=null;render();return}
+if(a=t.closest('[data-sw]')){var n2='sw'+a.getAttribute('data-sw');S[n2]=S[n2]?0:1;if(!PW())S.K=[0,0,0,0];sel=null;render();return}
+if(t.closest('[data-sl]')){S.sl=S.sl?0:1;render();return}
+if(t.closest('[data-sp]')){S.si=(S.si+1)%4;S.sp=[0,1,0,2][S.si];render();return}
+if(a=t.closest('[data-ol]')){var o=+a.getAttribute('data-ol');S.ol[o]=S.ol[o]?0:1;render()}});
+sv.addEventListener('pointerdown',function(e){var b=e.target.closest('[data-b]');if(!b)return;e.preventDefault();S.pr[+b.getAttribute('data-b')]=1;render()});
+function rel(){var c=0;S.pr.forEach(function(x){if(x)c=1});if(c){S.pr=[0,0,0,0,0,0,0];render()}}
+window.addEventListener('pointerup',rel);window.addEventListener('pointercancel',rel);
+var xs=document.getElementById('exs');xs.innerHTML=EX.map(function(x,i){return'<option value="'+i+'">'+x.n+'</option>'}).join('');xs.value=S.ex;
+xs.onchange=function(){S.ex=+xs.value;S.stp=0;S.ws=-1;S.nt='';if(!EX[S.ex].lock){}render()};
+document.getElementById('pal').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b){S.col=+b.getAttribute('data-c');pal()}});
+document.getElementById('wl').addEventListener('click',function(e){var l=e.target.closest('[data-i]');if(l){var i=+l.getAttribute('data-i');S.ws=S.ws==i?-1:i;render()}});
+document.getElementById('dw').onclick=function(){if(S.ws>=0){W.splice(S.ws,1);S.ws=-1;render()}};
+document.getElementById('auto').onclick=function(){W=EX[S.ex].w.map(function(w,i){return[w[0],w[1],i%PAL.length]});S.sw1=1;S.fz1=1;S.fz2=1;S.tr='';sel=null;S.ws=-1;S.stp=EX[S.ex].w.length;render()};
+document.getElementById('un').onclick=function(){W.pop();sel=null;S.ws=-1;S.stp=Math.max(0,S.stp-1);render()};
+document.getElementById('cl').onclick=function(){W=[];sel=null;S.ws=-1;S.stp=0;S.K=[0,0,0,0];S.fz1=1;S.fz2=1;S.tr='';S.ol=[0,0];render()};
+document.getElementById('nx').onclick=function(){var e=EX[S.ex],n=e.w.length;if(S.stp==0){W=[];S.K=[0,0,0,0];S.fz1=1;S.fz2=1;S.tr='';S.sw1=1}
+if(S.stp>=n){S.nt='Hepsi bitti. Butonlara basıp dene.';S.nl=W.length;render();return}
+var w=e.w[S.stp];W.push([w[0],w[1],S.stp%PAL.length]);S.stp++;sel=null;S.ws=W.length-1;S.nt='Kablo '+S.stp+'/'+n+': '+nm(w[0])+' → '+nm(w[1])+(e.r&&e.r[S.stp-1]?'. '+e.r[S.stp-1]:'');S.nl=W.length;render();foc(w[0],w[1])};
+document.getElementById('zi').onclick=function(){zoom(1)};document.getElementById('zo').onclick=function(){zoom(-1)};document.getElementById('zf').onclick=fit;
+document.getElementById('rg').oninput=function(e){TT=+e.target.value;document.getElementById('tt').textContent=TT;render()};
+setInterval(function(){var ch=0;Z.forEach(function(z,i){var c=ZC[i],ot=z.t,os=z.st,T=TD(i);
+if(z.ty=='on'){if(c){z.t=Math.min(T,z.t+.1);z.st=z.t>=T-.01?1:0}else{z.t=0;z.st=0}}
+else{if(c){z.st=1;z.t=0}else if(z.st){z.t+=.1;if(z.t>=T-.01){z.st=0;z.t=0}}}
+if(z.t!=ot||z.st!=os)ch=1});if(ch)render()},100);
+pal();render();fit();
+</script>
+</body>
+</html>
